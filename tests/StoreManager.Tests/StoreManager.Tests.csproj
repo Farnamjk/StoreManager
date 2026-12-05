@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="8.0.11" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="8.0.11" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.5.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.5.3" />
+  </ItemGroup>
+
+  <!-- This VM's egress proxy intercepts IPv6 TCP (vstest<->testhost channel
+       gets redirected to the proxy and denied). Forcing IPv4-only sockets
+       lets the default TcpClient() connect to 127.0.0.1 directly. -->
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.Net.DisableIPv6" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\StoreManager.Api\StoreManager.Api.csproj" />
+    <ProjectReference Include="..\..\src\StoreManager.Application\StoreManager.Application.csproj" />
+    <ProjectReference Include="..\..\src\StoreManager.Infrastructure\StoreManager.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\StoreManager.Domain\StoreManager.Domain.csproj" />
+  </ItemGroup>
+
+</Project>

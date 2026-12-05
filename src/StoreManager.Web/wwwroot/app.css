@@ -1,0 +1,197 @@
+* { box-sizing: border-box; }
+
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    color: #1f2937;
+    background: #f8fafc;
+}
+
+a { color: #2563eb; text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1 { font-size: 1.6rem; margin: 0 0 0.4rem; }
+h2 { font-size: 1.15rem; margin: 0 0 0.3rem; }
+
+.subtitle { color: #64748b; margin-top: 0; }
+
+.topbar {
+    background: #1f2937;
+    color: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.5rem;
+}
+
+.topbar a { color: #f8fafc; }
+.topbar a:hover { text-decoration: none; opacity: 0.85; }
+
+.brand { font-weight: 700; font-size: 1.2rem; }
+
+.topnav { display: flex; align-items: center; gap: 1.25rem; }
+
+.topnav .user { color: #cbd5e1; font-size: 0.9rem; }
+
+.container {
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 1.5rem;
+    min-height: 70vh;
+}
+
+.footer {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.85rem;
+    padding: 1.5rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+.search-row {
+    display: flex;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+input, select {
+    font: inherit;
+    padding: 0.5rem 0.7rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f2937;
+}
+
+.search-row input { flex: 1; }
+
+.btn {
+    font: inherit;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    background: #2563eb;
+    color: #fff;
+    cursor: pointer;
+}
+
+.btn:hover:not(:disabled) { background: #1d4ed8; }
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+.btn-ghost {
+    background: #fff;
+    color: #334155;
+    border-color: #cbd5e1;
+}
+
+.btn-ghost:hover:not(:disabled) { background: #f1f5f9; }
+
+.result-count { color: #64748b; font-size: 0.9rem; }
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.product-card {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.product-card .category {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin: 0 0 0.5rem;
+}
+
+.product-card .description {
+    flex: 1;
+    color: #475569;
+    font-size: 0.95rem;
+    margin: 0 0 0.75rem;
+}
+
+.product-card .price {
+    font-weight: 700;
+    font-size: 1.15rem;
+    margin: 0 0 0.25rem;
+}
+
+.product-card .stock { font-size: 0.9rem; margin: 0 0 0.75rem; color: #15803d; }
+.product-card .stock.low { color: #b45309; }
+.product-card .stock.out { color: #b91c1c; }
+
+.add-row { display: flex; gap: 0.5rem; }
+.add-row input { width: 4.5rem; }
+
+.alert {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    margin: 1rem 0;
+}
+
+.alert-error {
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    color: #b91c1c;
+}
+
+.field { margin: 0.75rem 0; max-width: 420px; }
+.field label { display: block; margin-bottom: 0.3rem; font-weight: 600; }
+.field input, .field select { width: 100%; }
+
+.validation-message { color: #b91c1c; font-size: 0.9rem; }
+
+.cart-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.cart-table th, .cart-table td {
+    text-align: left;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.cart-table th { background: #f1f5f9; font-size: 0.9rem; }
+.cart-table tr:last-child td { border-bottom: none; }
+.cart-table input { width: 4.5rem; }
+
+.cart-total { font-size: 1.15rem; margin: 1rem 0; }
+
+.confirmation {
+    background: #fff;
+    border: 1px solid #bbf7d0;
+    border-radius: 8px;
+    padding: 1.5rem;
+    max-width: 560px;
+}
+
+.confirmation h2 { color: #15803d; }
+
+#blazor-error-ui {
+    background: #ffffe0;
+    bottom: 0;
+    box-shadow: 0 -1px 2px rgba(0,0,0,0.2);
+    display: none;
+    left: 0;
+    padding: 0.6rem 1.25rem 0.7rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 0.75rem; top: 0.5rem; }
+
+.valid.modified:not([type=checkbox]) { outline: 1px solid #26b050; }
+.invalid { outline: 1px solid #e50000; }

@@ -1,0 +1,53 @@
+@inherits LayoutComponentBase
+@inject StoreManager.Web.Services.AuthState Auth
+@inject StoreManager.Web.Services.CartService Cart
+@implements IDisposable
+
+<header class="topbar">
+    <a class="brand" href="/">StoreManager</a>
+    <nav class="topnav">
+        <a href="/">Products</a>
+        <a href="/cart">Cart (@Cart.Count)</a>
+        @if (Auth.IsLoggedIn && !Auth.IsDemoCustomer)
+        {
+            <span class="user">@Auth.Email (@Auth.Role)</span>
+            <a href="/login">Log out</a>
+        }
+        else
+        {
+            @if (Auth.IsDemoCustomer)
+            {
+                <span class="user">Browsing as demo customer</span>
+            }
+            <a href="/login">Log in</a>
+        }
+    </nav>
+</header>
+
+<main class="container">
+    @Body
+</main>
+
+<footer class="footer">
+    StoreManager demo storefront — powered by the StoreManager API.
+</footer>
+
+<div id="blazor-error-ui">
+    An unhandled error has occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss">🗙</a>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Cart.Changed += StateHasChanged;
+        Auth.Changed += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        Cart.Changed -= StateHasChanged;
+        Auth.Changed -= StateHasChanged;
+    }
+}

@@ -1,0 +1,89 @@
+@page "/login"
+@inject StoreApiClient Api
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<PageTitle>Log in — StoreManager</PageTitle>
+
+<h1>Log in</h1>
+
+@if (Auth.IsLoggedIn && !Auth.IsDemoCustomer)
+{
+    <p>You are logged in as <strong>@Auth.Email</strong> (@Auth.Role).</p>
+    <button class="btn" @onclick="Logout">Log out</button>
+}
+else
+{
+    @if (Auth.IsDemoCustomer)
+    {
+        <p class="subtitle">You are browsing as the demo customer. Log in with another account below.</p>
+    }
+    <p class="subtitle">Demo accounts — admin (can place orders): <code>admin@storemanager.local</code> / <code>Admin123!</code><br />
+    Customer (browse only): <code>user@storemanager.local</code> / <code>User123!</code></p>
+    <EditForm Model="model" OnValidSubmit="LoginAsync" FormName="login">
+        <DataAnnotationsValidator />
+        <div class="field">
+            <label>Email</label>
+            <InputText @bind-Value="model.Email" />
+            <ValidationMessage For="() => model.Email" />
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <InputText type="password" @bind-Value="model.Password" />
+            <ValidationMessage For="() => model.Password" />
+        </div>
+        <button class="btn" type="submit" disabled="@busy">Log in</button>
+    </EditForm>
+    @if (error is not null)
+    {
+        <p class="alert alert-error">@error</p>
+    }
+}
+
+@code {
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private readonly LoginModel model = new();
+    private string? error;
+    private bool busy;
+
+    private async Task LoginAsync()
+    {
+        error = null;
+        busy = true;
+        try
+        {
+            var auth = await Api.LoginAsync(model.Email, model.Password);
+            Auth.Set(auth);
+            Nav.NavigateTo(string.IsNullOrWhiteSpace(ReturnUrl) ? "/" : ReturnUrl);
+        }
+        catch (HttpRequestException)
+        {
+            error = "Login failed. Check the email and password and try again.";
+        }
+        catch (Exception ex)
+        {
+            error = $"Login failed: {ex.Message}";
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+
+    private void Logout()
+    {
+        Auth.Clear();
+        Nav.NavigateTo("/");
+    }
+
+    private sealed class LoginModel
+    {
+        [Required, EmailAddress]
+        public string Email { get; set; } = "";
+
+        [Required]
+        public string Password { get; set; } = "";
+    }
+}

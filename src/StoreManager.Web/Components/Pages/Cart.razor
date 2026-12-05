@@ -1,0 +1,53 @@
+@page "/cart"
+@inject CartService CartSvc
+@inject NavigationManager Nav
+
+<PageTitle>Cart — StoreManager</PageTitle>
+
+<h1>Your cart</h1>
+
+@if (CartSvc.Items.Count == 0)
+{
+    <p>Your cart is empty. <a href="/">Browse products</a>.</p>
+}
+else
+{
+    <table class="cart-table">
+        <thead>
+            <tr><th>Product</th><th>Price</th><th>Quantity</th><th>Total</th><th></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in CartSvc.Items)
+            {
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>$@item.Product.Price.ToString("0.00")</td>
+                    <td>
+                        <input type="number" min="1" max="@item.Product.StockQuantity" value="@item.Quantity"
+                               @onchange="e => ChangeQty(item, e)" />
+                    </td>
+                    <td>$@item.LineTotal.ToString("0.00")</td>
+                    <td><button class="btn btn-ghost" @onclick="() => CartSvc.Remove(item.Product.Id)">Remove</button></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+    <p class="cart-total">Total: <strong>$@CartSvc.Total.ToString("0.00")</strong></p>
+    <button class="btn" @onclick="GoCheckout">Proceed to checkout</button>
+    <button class="btn btn-ghost" @onclick="CartSvc.Clear">Clear cart</button>
+}
+
+@code {
+    private void ChangeQty(CartItem item, ChangeEventArgs e)
+    {
+        if (int.TryParse(e.Value?.ToString(), out var qty))
+        {
+            CartSvc.SetQuantity(item.Product.Id, qty);
+        }
+    }
+
+    private void GoCheckout()
+    {
+        Nav.NavigateTo("/checkout");
+    }
+}

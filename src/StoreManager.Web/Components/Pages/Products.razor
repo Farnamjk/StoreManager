@@ -1,0 +1,110 @@
+@page "/"
+@inject StoreApiClient Api
+@inject CartService Cart
+
+<PageTitle>Products — StoreManager</PageTitle>
+
+<h1>Products</h1>
+<p class="subtitle">Browse the store catalogue. Prices in USD.</p>
+
+<div class="search-row">
+    <input @bind="searchText" @bind:event="oninput" @onkeyup="OnSearchKeyUp" placeholder="Search products…" />
+    <button class="btn" @onclick="SearchAsync">Search</button>
+    @if (!string.IsNullOrWhiteSpace(activeSearch))
+    {
+        <button class="btn btn-ghost" @onclick="ClearSearchAsync">Clear</button>
+    }
+</div>
+
+@if (error is not null)
+{
+    <p class="alert alert-error">@error</p>
+}
+else if (products is null)
+{
+    <p>Loading products…</p>
+}
+else if (products.Items.Count == 0)
+{
+    <p>No products found.</p>
+}
+else
+{
+    <p class="result-count">@products.TotalCount product(s)</p>
+    <div class="product-grid">
+        @foreach (var p in products.Items)
+        {
+            <article class="product-card">
+                <h2>@p.Name</h2>
+                <p class="category">@p.CategoryName</p>
+                <p class="description">@p.Description</p>
+                <p class="price">$@p.Price.ToString("0.00")</p>
+                <p class="stock @(p.StockQuantity == 0 ? "out" : p.StockQuantity <= 5 ? "low" : "")">
+                    @(p.StockQuantity == 0 ? "Out of stock" : $"{p.StockQuantity} in stock")
+                </p>
+                <div class="add-row">
+                    <input type="number" min="1" max="@p.StockQuantity" @bind="quantities[p.Id]" />
+                    <button class="btn" disabled="@(p.StockQuantity == 0)" @onclick="() => AddToCart(p)">Add to cart</button>
+                </div>
+            </article>
+        }
+    </div>
+}
+
+@code {
+    private PagedProducts? products;
+    private string? error;
+    private string searchText = "";
+    private string activeSearch = "";
+    private readonly Dictionary<int, int> quantities = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAsync();
+    }
+
+    private async Task LoadAsync()
+    {
+        error = null;
+        try
+        {
+            products = await Api.GetProductsAsync(string.IsNullOrWhiteSpace(activeSearch) ? null : activeSearch);
+            foreach (var p in products.Items)
+            {
+                quantities.TryAdd(p.Id, 1);
+            }
+        }
+        catch (Exception ex)
+        {
+            error = $"Could not load products: {ex.Message}";
+        }
+    }
+
+    private async Task SearchAsync()
+    {
+        activeSearch = searchText.Trim();
+        await LoadAsync();
+    }
+
+    private async Task ClearSearchAsync()
+    {
+        searchText = "";
+        activeSearch = "";
+        await LoadAsync();
+    }
+
+    private async Task OnSearchKeyUp(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+        {
+            await SearchAsync();
+        }
+    }
+
+    private void AddToCart(ProductDto p)
+    {
+        var qty = quantities.TryGetValue(p.Id, out var q) ? q : 1;
+        qty = Math.Clamp(qty, 1, Math.Max(1, p.StockQuantity));
+        Cart.Add(p, qty);
+    }
+}

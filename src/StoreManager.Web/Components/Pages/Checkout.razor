@@ -1,0 +1,107 @@
+@page "/checkout"
+@inject StoreApiClient Api
+@inject AuthState Auth
+@inject CartService Cart
+@inject NavigationManager Nav
+
+<PageTitle>Checkout — StoreManager</PageTitle>
+
+<h1>Checkout</h1>
+
+@if (!Auth.IsLoggedIn)
+{
+    <p class="alert alert-error">Please log in before placing an order.</p>
+    <button class="btn" @onclick="GoLogin">Go to log in</button>
+}
+else if (Auth.Role != "Admin")
+{
+    <p class="alert alert-error">Placing orders requires the admin account. You are browsing as @Auth.Email (@Auth.Role).</p>
+    <button class="btn" @onclick="GoLogin">Log in as admin</button>
+}
+else if (placedOrder is not null)
+{
+    <div class="confirmation">
+        <h2>Order placed — thank you!</h2>
+        <p>Order ID: <strong>@placedOrder.Id</strong></p>
+        <p>Customer: @placedOrder.CustomerName</p>
+        <p>Status: @placedOrder.Status</p>
+        <p>Total: <strong>$@placedOrder.TotalAmount.ToString("0.00")</strong></p>
+        <a class="btn" href="/">Continue shopping</a>
+    </div>
+}
+else if (Cart.Items.Count == 0)
+{
+    <p>Your cart is empty. <a href="/">Browse products</a>.</p>
+}
+else
+{
+    <div class="field">
+        <label>Customer</label>
+        <select @bind="customerId">
+            <option value="1">Sara Ahmadi (Customer 1)</option>
+            <option value="2">David Chen (Customer 2)</option>
+        </select>
+    </div>
+
+    <table class="cart-table">
+        <thead>
+            <tr><th>Product</th><th>Quantity</th><th>Price</th><th>Total</th></tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Cart.Items)
+            {
+                <tr>
+                    <td>@item.Product.Name</td>
+                    <td>@item.Quantity</td>
+                    <td>$@item.Product.Price.ToString("0.00")</td>
+                    <td>$@item.LineTotal.ToString("0.00")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <p class="cart-total">Total: <strong>$@Cart.Total.ToString("0.00")</strong></p>
+    <button class="btn" @onclick="PlaceOrderAsync" disabled="@busy">Place order</button>
+    @if (error is not null)
+    {
+        <p class="alert alert-error">@error</p>
+    }
+}
+
+@code {
+    private int customerId = 1;
+    private bool busy;
+    private string? error;
+    private OrderDto? placedOrder;
+
+    private void GoLogin()
+    {
+        Nav.NavigateTo("/login?returnUrl=/checkout");
+    }
+
+    private async Task PlaceOrderAsync()
+    {
+        error = null;
+        busy = true;
+        try
+        {
+            var items = Cart.Items
+                .Select(i => new CreateOrderItem(i.Product.Id, i.Quantity))
+                .ToList();
+            placedOrder = await Api.CreateOrderAsync(customerId, items);
+            Cart.Clear();
+        }
+        catch (UnauthorizedException)
+        {
+            Nav.NavigateTo("/login?returnUrl=/checkout");
+        }
+        catch (Exception ex)
+        {
+            error = ex.Message;
+        }
+        finally
+        {
+            busy = false;
+        }
+    }
+}

@@ -108,7 +108,7 @@ On top of everything in Batch A:
 - **Tests** — xUnit unit tests (order totals/stock, auth, pagination) plus
   integration tests with `WebApplicationFactory` (full register → login →
   create product → create order flow, 401/403/400 cases). Run with
-  `dotnet test` — 23 tests, all green.
+  `dotnet test` — 44 tests, all green.
 - **Serilog structured logging** — console + rolling file logs in `logs/`
   (`logs/log-YYYYMMDD.txt`). Every request is logged with method, path,
   status code and elapsed time.
@@ -158,8 +158,7 @@ On top of everything in Batch A:
   SQLite when run without compose.
 - **CI/CD** — `.github/workflows/ci.yml`: on push/PR it restores, builds
   and tests with .NET 8, and a publish job produces the win-x64
-  self-contained zip as a build artifact. (The workflow only runs once the
-  repo is pushed to GitHub.)
+  self-contained zip as a build artifact. (Runs on every push to `master`.)
 
 ## How to run
 
@@ -173,10 +172,17 @@ The API listens on **http://localhost:5000** and Swagger UI is at
 **http://localhost:5000/swagger**. The OpenAPI definition is at
 **http://localhost:5000/swagger/v1/swagger.json**.
 
-### Windows build (no .NET installation required)
+### Windows build
 
-`StoreManager-Windows.zip` contains a self-contained build. Unzip it anywhere
-on Windows and double-click `StoreManager.Api.exe`. A console window opens;
+The CI workflow builds a self-contained Windows zip on every push
+(download it from the Actions tab → the `StoreManager-Windows` artifact).
+Or build it yourself:
+
+```bash
+dotnet publish src/StoreManager.Api -c Release -r win-x64 --self-contained -o publish-win
+```
+
+Unzip the output anywhere on Windows and double-click `StoreManager.Api.exe`. A console window opens;
 then open http://localhost:5000/swagger in a browser. The database file
 `store.db` is created next to the exe on first run and seeded automatically.
 Close the console window to stop the API.
@@ -263,7 +269,7 @@ Base URL: `http://localhost:5000`. Every route below also works as
 | POST | `/api/auth/forgot-password` | — | Request a password-reset email |
 | POST | `/api/auth/reset-password` | — | Reset the password with the reset token |
 | POST | `/api/admin/jobs/run-cleanup` | Admin | Run the Hangfire maintenance job now |
-| GET | `/api/products/{id}/image` via POST | Admin | Upload a product image (JPEG/PNG/WebP/GIF, ≤ 5 MB) |
+| POST | `/api/products/{id}/image` | Admin | Upload a product image (JPEG/PNG/WebP/GIF, ≤ 5 MB) |
 | GET | `/health` | — | Liveness: `{"status":"Healthy"}` |
 | GET | `/health/ready` | — | Readiness: checks the database |
 
